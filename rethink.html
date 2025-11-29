@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rethink Contacts</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input, textarea, button {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Rethink Contacts</h1>
+
+    <div class="form-container">
+      <h2>Add Contact</h2>
+      <form id="contactForm">
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="text" id="contactNo" placeholder="Contact No" required>
+        <input type="email" id="email" placeholder="Email">
+        <input type="text" id="location" placeholder="Location">
+        <textarea id="description" placeholder="Description"></textarea>
+        <button type="submit">Save Contact</button>
+      </form>
+    </div>
+
+    <div class="list-container">
+      <h2>All Contacts</h2>
+      <ul id="contactList"></ul>
+    </div>
+  </div>
+
+ <script>
+const API_URL = "https://rethinkcontact1-app.onrender.com/contacts";
+
+const contactForm = document.getElementById("contactForm");
+const contactList = document.getElementById("contactList");
+
+// Fetch all contacts from backend
+async function fetchContacts() {
+  try {
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    displayContacts(data);
+  } catch (error) {
+    console.error("Error fetching contacts:", error);
+    alert("Could not fetch contacts. Check if backend is running and CORS is enabled.");
+  }
+}
+
+// Display contacts in the list
+function displayContacts(contacts) {
+  contactList.innerHTML = "";
+  contacts.forEach(contact => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <strong>${contact.name}</strong> (${contact.contactNo})<br>
+      Email: ${contact.email || "-"}<br>
+      Location: ${contact.location || "-"}<br>
+      Description: ${contact.description || "-"}
+    `;
+    contactList.appendChild(li);
+  });
+}
+
+// Handle form submission
+contactForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const newContact = {
+    name: document.getElementById("name").value,
+    contactNo: document.getElementById("contactNo").value,
+    email: document.getElementById("email").value,
+    location: document.getElementById("location").value,
+    description: document.getElementById("description").value
+  };
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newContact)
+    });
+
+    if (!response.ok) throw new Error("Network response was not ok");
+
+    contactForm.reset();
+    fetchContacts(); // Refresh list
+  } catch (error) {
+    console.error("Error saving contact:", error);
+    alert("Could not save contact. Check if backend is running and CORS is enabled.");
+  }
+});
+
+// Initial fetch
+fetchContacts();
+</script>
+
+</body>
+</html>
